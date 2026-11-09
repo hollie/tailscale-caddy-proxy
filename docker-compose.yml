@@ -21,6 +21,7 @@ services:
       - TS_TAILNET=tailnet-XXXX         # Your tailnet name without the .ts.net suffix!
       - CADDY_TARGET=whoami:80		# Target service and port
 #      - TS_EXTRA_ARGS=--accept-dns      # Optional extra arguments to pass when starting tailscale
+#      - CADDY_ENABLE_HTTP3=true         # Optional: enable HTTP/3 (QUIC), disabled by default
 #      - SKIP_CADDYFILE_GENERATION=1     # Set this if you want to be able to override /etc/caddy/Caddyfile via a volume mapping      
     restart: on-failure
     init: true

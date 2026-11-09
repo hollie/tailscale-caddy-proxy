@@ -47,6 +47,14 @@ The docker image takes as input parameters:
 
 * `CADDY_TARGET`: the name and port of the service you want to connect to.
 
+Optional parameters:
+
+* `CADDY_ENABLE_HTTP3`: set to `true` to enable HTTP/3 (QUIC). Default: disabled, so Caddy serves only HTTP/1.1 and HTTP/2. See [HTTP/3](#http3) below.
+
+* `SKIP_CADDYFILE_GENERATION`: set this if you want to supply your own `/etc/caddy/Caddyfile` through a volume mapping instead of using the generated one.
+
+* `TS_EXTRA_ARGS`: extra arguments passed to Tailscale at startup, for example to allow an exit node or override the DNS settings.
+
 You also want to declare a permanent volume to store the Tailscale credentials so that those survive a rebuild of the container. The Tailscale configuration is located in the folder `/var/lib/tailscale` in the container.
 
 # Practical use
@@ -92,6 +100,29 @@ services:
 Run `docker-compose up` and visit the link that is printed in the terminal to authenticate the machine to your Tailscale network. Disable key expiry via the Tailscale settings page for this host and restart the containers with `docker compose up -d`. 
 
 All set! Now you can access the host via the full Tailscale domainname (including the tailnet-XXX.ts.net).
+
+# Generated Caddyfile
+
+Unless `SKIP_CADDYFILE_GENERATION` is set, the container generates `/etc/caddy/Caddyfile` at startup:
+
+```
+{
+	servers {
+		protocols h1 h2
+	}
+}
+
+<TS_HOSTNAME>.<TS_TAILNET>.ts.net {
+	reverse_proxy <CADDY_TARGET>
+}
+```
+
+<a name="http3"></a>
+## HTTP/3
+
+HTTP/3 is **disabled by default**. By default Caddy advertises HTTP/3 (`Alt-Svc: h3=":443"`), and Safari then switches to QUIC. Through this proxy, long-lived QUIC connections were seen to stall: requests reached Caddy, or responses reached the browser, 10 to 140 seconds late, even though the backend answered within milliseconds. Fresh QUIC connections worked fine, but reused ones stalled. Chrome and curl, which kept using HTTP/2, were unaffected. A Gitea instance became almost unusable in Safari, and disabling HTTP/3 fixed it completely.
+
+On a tailnet, HTTP/3 brings no real benefit, so the default is `protocols h1 h2`. To enable it anyway, set `CADDY_ENABLE_HTTP3=true`. The generated config then uses `protocols h1 h2 h3`.
 
 # Acknowledgements
 
