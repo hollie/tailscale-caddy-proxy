@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # check=skip=SecretsUsedInArgOrEnv
-ARG TAILSCALE_VERSION=v1.104.7
+ARG TAILSCALE_VERSION=v1.106.3
 
 FROM tailscale/tailscale:$TAILSCALE_VERSION
 
